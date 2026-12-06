@@ -1,0 +1,5 @@
+id: "custom.mizito"
+title: "Mizito"
+description: "Read and write Mizito tasks, projects, chat, letters, notes and labels through its internal API."
+include_in_prompt: true
+require_auth: true
