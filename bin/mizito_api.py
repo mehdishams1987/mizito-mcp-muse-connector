@@ -173,10 +173,40 @@ def resolve_task_token(task_id):
                 token = item.get("access_token")
                 if token:
                     return token
+    # A task assigned to someone else is not in my inbox/outbox: scan the
+    # projects I can see (the project list carries each task's token).
+    try:
+        projects = api_call("projects", "getList", {})
+        project_ids = []
+        if isinstance(projects, dict):
+            for key in ("projects", "list", "items", "result", "data"):
+                if isinstance(projects.get(key), list):
+                    project_ids = [p.get("_id") for p in projects[key]
+                                   if isinstance(p, dict) and p.get("_id")]
+                    break
+        elif isinstance(projects, list):
+            project_ids = [p.get("_id") for p in projects
+                           if isinstance(p, dict) and p.get("_id")]
+    except MizitoError:
+        project_ids = []
+    for project_id in project_ids:
+        try:
+            payload = api_call("tasks", "upcoming",
+                               {"project_id": project_id, "all": True,
+                                "sort_type": "default", "filter": None, "from": 0})
+        except MizitoError:
+            continue
+        for item in extract_list(payload):
+            if not isinstance(item, dict):
+                continue
+            if item.get("_id") == task_id or item.get("id") == task_id:
+                token = item.get("access_token")
+                if token:
+                    return token
     raise MizitoError(
-        "task %s was not found in your tasks, followed tasks or completed "
-        "tasks. It may belong to a project you are not assigned to."
-        % (task_id,)
+        "task %s was not found in your tasks, followed tasks, completed "
+        "tasks or visible projects. It may belong to a project you cannot "
+        "see." % (task_id,)
     )
 
 

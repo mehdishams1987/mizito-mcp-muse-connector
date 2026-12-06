@@ -88,6 +88,8 @@ def main():
     p.add_argument("--notes", default="")
     p.add_argument("--assignee", default="")
     p.add_argument("--deadline", default=None)
+    p.add_argument("--labels", default="",
+                   help="Comma-separated label ids (labels.py list --kind task).")
 
     p = sub.add_parser("edit", help="Edit a task's title, notes or assignees (whole-task save).")
     p.add_argument("--task-id", required=True)
@@ -104,7 +106,8 @@ def main():
             params = {
                 "title": args.title, "notes": args.notes,
                 "assignee": [a for a in args.assignee.split(",") if a],
-                "project": args.project, "kanban_board": None, "labels": [],
+                "project": args.project, "kanban_board": None,
+                "labels": [l for l in args.labels.split(",") if l],
                 "attachments": [], "deleted": False, "alarm_options": None,
                 "progress": 0, "weight": 1, "responsible": None,
                 "checklist": [], "from_chat": False, "from_minute": False,
