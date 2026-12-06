@@ -90,6 +90,9 @@ def main():
     p.add_argument("--deadline", default=None)
     p.add_argument("--labels", default="",
                    help="Comma-separated label ids (labels.py list --kind task).")
+    p.add_argument("--no-announce", action="store_true",
+                   help="Do NOT announce the task in the project group "
+                   "(default announces, like the web form).")
 
     p = sub.add_parser("edit", help="Edit a task's title, notes or assignees (whole-task save).")
     p.add_argument("--task-id", required=True)
@@ -103,6 +106,17 @@ def main():
     args = parser.parse_args()
     try:
         if args.cmd == "add":
+            # The web form announces a new task in the project group
+            # (insert_to_chat_group) whenever the project has a dialog;
+            # without it the task gets no dialog link and later comments
+            # and completions leave no trace in the group either.
+            dialog = None
+            if not args.no_announce:
+                try:
+                    full = api_call("projects", "full", {"project_id": args.project})
+                    dialog = (full or {}).get("dialog")
+                except MizitoError:
+                    dialog = None
             params = {
                 "title": args.title, "notes": args.notes,
                 "assignee": [a for a in args.assignee.split(",") if a],
@@ -111,7 +125,7 @@ def main():
                 "attachments": [], "deleted": False, "alarm_options": None,
                 "progress": 0, "weight": 1, "responsible": None,
                 "checklist": [], "from_chat": False, "from_minute": False,
-                "insert_to_chat_group": False,
+                "insert_to_chat_group": bool(dialog),
             }
             if args.deadline:
                 params["deadline"] = args.deadline

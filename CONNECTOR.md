@@ -163,8 +163,10 @@ python3 ~/workspace/custom-connectors/custom.mizito/bin/task_write.py checklist 
 python3 ~/workspace/custom-connectors/custom.mizito/bin/task_write.py edit-comment --task-id <id> --comment-id <id> --text "<text>"
 python3 ~/workspace/custom-connectors/custom.mizito/bin/task_write.py delete-comment --task-id <id> --comment-id <id>
 python3 ~/workspace/custom-connectors/custom.mizito/bin/task_write.py edit --task-id <id> [--title "<title>"] [--notes "<notes>"] [--assignee <uid,...>] [--add-assignee <uid>]
-python3 ~/workspace/custom-connectors/custom.mizito/bin/task_write.py add --title "<title>" --project <project_id> [--notes "<notes>"] [--assignee <uid,...>] [--deadline <ISO>]
+python3 ~/workspace/custom-connectors/custom.mizito/bin/task_write.py add --title "<title>" --project <project_id> [--notes "<notes>"] [--assignee <uid,...>] [--deadline <ISO>] [--labels <id,...>] [--no-announce]
 ```
+
+- `add` announces the new task in the project group by default (`insert_to_chat_group: true` whenever the project has a dialog — the web form's default; `--no-announce` opts out). That announcement is what links the task to the group: without it the task has no dialog and later comments and completions leave no trace in the group either. The link is set only at creation — `tasks.save` cannot attach it later.
 
 - `edit` uses `tasks.save`, which replaces the whole task: it fetches the task first and sends every other field back unchanged, so only the requested fields change. It is the way to reassign a task or add the user as an assignee (the completion rule: add Mehdi Shams as assignee, verify execution, then `complete`).
 
